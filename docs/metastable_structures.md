@@ -2,7 +2,7 @@
 
 Methods note for the endpoint changepoint analysis. The states are found from distances between endpoint sites. Murata's cation–π and d1 criteria are applied afterward, to say what those states correspond to in the published classification. Each of the six cubes is analyzed on its own. A cluster in one substitution pattern is not a state of another, and an occupancy is the share of that cube's own apo frames. The runs start compact and empty and last 5 ns, so that share, Murata's included, is a relaxation occupancy of the recorded window. The transition counts in section 12 are the same kind of number.
 
-The six cubes are BHHpH, BHHpM, BMHpH, BMHpM, BMMpH, and BMMpM. The name records equatorial substitution, then the pole: H is hydrogen and M is methyl. BHHpM, BMHpM, and BMMpM are Murata's 3₆, 2₆, and 1₆. The three pole-hydrogen cubes are not in that series. Section 10 measures the iodide guest: how often it enters, and what the cage geometry does when it does. Section 11 lists the replicas in which the tight endpoint family is left once, and the frame at which that happens. Section 12 counts how the selected-k clusters follow one another, and lists the handoffs whose matched site pairs differ.
+The six cubes are BHHpH, BHHpM, BMHpH, BMHpM, BMMpH, and BMMpM. The name records equatorial substitution, then the pole: H is hydrogen and M is methyl. BHHpM, BMHpM, and BMMpM are Murata's 3₆, 2₆, and 1₆. The three pole-hydrogen cubes are not in that series. Section 10 measures the iodide guest: how often it enters, and what the cage geometry does when it does. Section 11 lists the replicas in which the tight endpoint family is left once, and the frame at which that happens. Section 12 counts how the selected-k clusters follow one another, and lists the handoffs whose matched site pairs differ. Section 13 names, contact by contact, what Murata's metastructures are in each cube, in which order the contacts of a breaking belt edge open and close, and which cluster changes and endpoint site pairs carry them. It ends by comparing each pole-hydrogen cube with its pole-methyl partner, and by separating what the clustering found on its own from what needs the contacts.
 
 ## 1. What is measured
 
@@ -1480,6 +1480,250 @@ Cluster changes per nanosecond for the same BMHpM states and the same iodide mar
 
 **What to open.** `scripts/recommend_transition_inspection.py` does not use a belt edge or a Murata label. A handoff is written when the site pairs in `structure_markers.csv` differ between the two clusters, the clusters are not symmetry copies of one deformation (same `family_id`, more than one orientation), and that ordered pair occurs at most three times. The run writes `output/transition_inspection/`: 15 marked clusters, a typical segment and the longest segment of each, 35 handoffs, and 42 trajectories. The first handoff is BMMpM `238971_mdcrd_v`, the only change between the two clusters that carry site pairs. BMHpH `840361_mdcrd_v` enters its marked cluster at frame 975, and `571893_mdcrd_v` leaves it.
 
+## 13. Atom-level metastructures
+
+Murata draws each metastructure as the cage with particular cation–π contacts open and, in C2, one d1 stretched. This section names those contacts in all six cubes, so the three pole-hydrogen cubes get the same description as 1₆, 2₆ and 3₆. It uses the 1 ps motif pass (six pole cation–π, six equatorial cation–π, six d1 and six d2 distances per frame), reads the selected-k clusters and their changes from section 12 in the same terms, and then asks which endpoint site pairs carry the contacts. Frames are apo (`n_guest_inside_cavity` < 1) unless stated. The run that loses a monomer, BMHpH `563849`, is left out as in section 2.
+
+Notation: π Ma>Mb is the pole cation–π from monomer a's pole pyridinium (Py⁺) to monomer b's phenylene (Ph); πeq Mc>Mb is the equatorial one, from c's equatorial Py⁺ to b's Ph; d1 Mi–Mj is the edge from i's R2 to j's R3. A pole or equatorial contact is open at 6.5 Å or more and a d1 long at 7.0 Å or more, Murata's thresholds.
+
+### Every contact named from one belt edge
+
+Each Ph is a sandwich. On one face sits the pole Py⁺ of a neighbour on its own pole, on the other the equatorial Py⁺ of its R3 partner, the monomer across one belt edge. A belt edge therefore has one pole contact donated from each end, one Ph under a pole neighbour's Py⁺ at each end, and one equatorial cation–π across it. Every motif file of every cube carries the same locked pairs, and six relabellings of the monomers keep every pole and belt contact with its direction: the identity, the two threefold turns (M0→M1→M2 with M3→M4→M5, and back), the pole swap M0↔M3, M1↔M4, M2↔M5, and the swap combined with each turn. No relabelling other than the identity leaves any contact in place. A frame with one long d1 therefore has exactly one relabelling that moves that edge to M0 R2 – M4 R3, and there every contact has a fixed role:
+
+| Name | Contact after relabelling | Role |
+|---|---|---|
+| E0 | d1 M0–M4 | the edge; M0 is its R2 end, M4 its R3 end |
+| P4 | π M4>M5 | R3-end donor: M4's pole Py⁺ on M5's Ph |
+| P0 | π M0>M1 | R2-end donor: M0's pole Py⁺ on M1's Ph |
+| P3 | π M3>M4 | R3-end acceptor: M4's Ph under M3's pole Py⁺ |
+| P2 | π M2>M0 | R2-end acceptor: M0's Ph under M2's pole Py⁺ |
+| P1, P5 | π M1>M2, π M5>M3 | the contact of each pole that touches neither end |
+| Q2 | πeq M4>M0 | across the edge: M4's equatorial Py⁺ on M0's Ph |
+| E4, E5 | d1 M4–M2, d1 M5–M0 | the neighbouring edges through M4 and through M0 |
+
+A frame with no long d1, or with several, takes the relabelling that gives its open contacts the earliest names, in the order E0, E4, E5, E2, E1, E3 for d1 and P4, P0, P3, P2, P5, P1 for pole contacts. A single open contact (B) is therefore always P4, and two open contacts that are the donors of one edge are always P0 and P4. A pattern lists the long d1, the open pole contacts and the open equatorial contacts in this frame: `E0 / P0 P4 / -` is a long edge with both of its donors open. In the BMH cubes the equatorial methyl is R3 (hull site S7 is R3 CH3, S2 the R2 aryl ring), so the R3 end of an edge is its methylated end. The BMM cubes carry a methyl at both ends, the BHH cubes at neither.
+
+### The metastructures, contact by contact
+
+![Atom-level metastructures](figures/atomic_metastructures.png)
+
+Each panel is one Murata class of one cube, averaged over its apo frames after relabelling. The belt is unrolled, pole-1 monomers (blue) on top and pole-2 monomers (orange) below, in belt order; M1 is drawn again at the right end (dashed) so the edge M3–M1 closes the ring. M0 and M4, outlined, are the R2 and R3 ends of the edge at the centre. Lines are d1 edges, purple when long. Arcs are pole cation–π, drawn Py⁺ → Ph and red when open. Dots are the equatorial cation–π across each edge. Numbers are the open or long share of the class frames, printed from 15%. Each panel title gives the class share of the cube's apo frames, and the line below gives the most common pattern.
+
+| Apo frames, % of the class | BMMpM (1₆) | BMHpM (2₆) | BHHpM (3₆) | BMMpH | BMHpH | BHHpH |
+|---|---:|---:|---:|---:|---:|---:|
+| C2: R2-end donor open (P0; P4 is open in ≥ 99.7%) | 100 | 99.9 | 63.7 | 100 | 99.8 | 90.5 |
+| C2: R3-end acceptor open (P3) | 0 | 0 | 35.0 | 0 | 0.1 | 8.1 |
+| C2: equatorial cation–π across the edge open (Q2) | 1.1 | 0.7 | 26.9 | 0 | 0.6 | 8.4 |
+| C1: the two donors of one edge (P0 P4) | 100 | 99.3 | 82.0 | 100 | 79.9 | 76.0 |
+| C1: both pole contacts of one monomer (P3 P4) | 0 | 0.7 | 8.1 | 0 | 19.8 | 12.9 |
+| B: the donor's edge already long (E0) | 2.8 | 34.0 | 35.3 | 1.0 | 27.0 | 22.5 |
+
+The rows come from `class_profile.csv` and the patterns below from `patterns.csv`. Counting the frames with iodide inside as well moves no open share in any class by more than 8 points (`guest_filter = all`).
+
+**C2 is one structure wherever the equator carries a methyl.** In BMMpM, BMHpM, BMMpH and BMHpH, 98.6–100% of C2 frames are `E0 / P0 P4 / -`. Each end monomer has let go of the Ph it covers on its own pole, M0's Py⁺ off M1's Ph and M4's Py⁺ off M5's Ph, one contact on each pole. Nothing else opens. The R3-end acceptor stays closed, and so does the equatorial cation–π across the stretched edge (at most 1.1% open): M4's equatorial Py⁺ stays on M0's Ph while their R2 and R3 move apart. The edge opens as a hinge about that stacked pair. That is what C2 is in 1₆ and 2₆, and BMHpH and BMMpH have the same structure.
+
+**C1 is mostly that pair before d1 reaches 7.0 Å.** In 1₆, 2₆ and BMMpH, 99.3–100% of C1 frames have the two donors of one edge open, and in BMHpH 79.9%. The rest of BMHpH's C1 (19.8%) is both pole contacts of one monomer, its Py⁺ off the next Ph and its Ph out from under the previous Py⁺: one monomer lifted off its pole while the belt holds. 2₆ shows that pair in 0.7% of its C1. Both are single runs. 99.3% of BMHpH's apo frames with a monomer off its pole and the belt intact come from the loosened replica `157923` (section 8), and 99.4% of 2₆'s from run `652329`. Without `157923`, these frames are 0.01% of BMHpH's apo frames, against 0.16% in 2₆.
+
+**B is one donor, and in 2₆ and BMHpH it often already holds a long edge.** A single open contact is P4 by construction. 34.0% of 2₆'s B frames and 27.0% of BMHpH's have that donor's edge long with the other donor closed, against 2.8% in 1₆ and 1.0% in BMMpH. Murata's labels count the R2-end donor opening and closing on such an edge as B ↔ C2. In the per-frame recount of section 12 (all frames), B → C2 and C2 → B run at 5.2 and 5.1 per ns in 2₆ and at 4.4 and 4.4 in BMHpH, against 1.3 for C1 → C2 in both. In 1₆ the route into C2 is through C1: C1 → C2 is 0.9 per ns and B → C2 0.3.
+
+**Without equatorial methyls a second structure appears: the R3-end monomer off its pole.** In BHHpM, 59.9% of C2 frames are the hinge, 22.0% are `E0 / P3 P4 / Q2` and 10.8% `E0 / P3 P4 / -`. In those, the R2-end donor is closed and M4 has lost both of its pole contacts; in two thirds of them its equatorial Py⁺ has also slid off M0's Ph. BHHpH has the same two patterns in 4.5% and 3.1% of its C2 frames, and the hinge in 85.6%. Murata's "other" class in these cubes (30.7% of BHHpM's apo frames, 35.8% of BHHpH's) is mainly the same peeled edge with the R2-end donor open as well. Over all their "other" frames the R3-end acceptor is open in 79.7% and 68.3%, the equatorial cation–π across the edge in 50.1% and 37.7%, and P1, the far contact of the R2-end pole, in 25.5% and 50.3%. The most common pattern is `E0 / P0 P3 P4`, with or without Q2: 49.0% of BHHpM's "other" frames and 29.1% of BHHpH's. This is the opening of three or more pole contacts from section 7, placed on the edge.
+
+**"Other" in the methylated cubes is two neighbouring edges.** It is at most 1.7% of their apo frames. In BMMpM, BMHpM and BMMpH, 56.8–97.2% of it is `E0 E4 / P2 P4 / -`: edges M0–M4 and M4–M2 both long, with two pole contacts open, M4's donor, which serves both edges, and M2's, the R3-end donor of M4–M2. 78% of BMHpH's "other" frames come from the loosened replica `157923` (section 8).
+
+### The order at one edge
+
+The order comes from switches rather than labels. Each pole and equatorial cation–π is followed with hysteresis: open once it reaches 6.5 Å, closed again only below 5.0 Å. d1 is long from 7.0 Å and short again below 5.5 Å. A d1 switch is kept when no other edge is long at that frame and the edge spends at least 20 ps in its old state and 20 ps in its new one. The long-d1 stretch is the time the edge then stays long (after an opening) or has been long (before a closing). Each kept switch is relabelled to its own edge, and for every contact the script records its state at the switch and how far its nearest switch is (`edge_events.csv`). A contact takes part in a stretch if it is open at some frame of it; the order and timing in `edge_event_order.csv` (`pct_open_in_episode`, lag quantiles) and `edge_event_paths.csv` count only those.
+
+![Edge donors around each d1 switch](figures/atomic_edge_order.png)
+
+Panel (a) places the opening of each donor relative to the d1 crossing, one dot per kept opening in which that donor is open while the edge is long, with medians as bars. Panels (b) and (c) give the order of the two donors and d1 on opening and on closing.
+
+| Single-edge d1 switches, ≥ 20 ps on each side | BMMpM (1₆) | BMHpM (2₆) | BHHpM (3₆) | BMMpH | BMHpH | BHHpH |
+|---|---:|---:|---:|---:|---:|---:|
+| Openings (runs) | 33 (19) | 71 (43) | 80 (45) | 5 (4) | 57 (39) | 68 (42) |
+| R3-end donor already open (%) | 100 | 100 | 92.5 | 100 | 98.2 | 100 |
+| its median lead (ps) | 221 | 169 | 123 | 788 | 173 | 160 |
+| R2-end donor already open (%) | 52 | 31 | 59 | 40 | 42 | 71 |
+| R2-end donor open at some point of the stretch (%) | 67 | 63 | 79 | 40 | 68 | 81 |
+| its median time from the crossing (ps) | −122 | +2 | −77 | −90 | −35 | −192 |
+| R3-end donor first, or alone (%) | 85 | 89 | 64 | 100 | 84 | 53 |
+| Closings (runs) | 20 (11) | 48 (23) | 43 (20) | 3 (2) | 38 (24) | 36 (22) |
+| R3-end donor still open when d1 falls below 5.5 Å (%) | 95 | 100 | 93 | 100 | 100 | 100 |
+| its median delay (ps) | 165 | 357 | 133 | 233 | 259 | 148 |
+| R2-end donor never open in the stretch (%) | 40 | 42 | 35 | 100 | 50 | 22 |
+| R2-end donor closed first, then d1 (%) | 15 | 38 | 9 | 0 | 11 | 6 |
+| d1 shortened with both donors open (%) | 40 | 21 | 49 | 0 | 39 | 72 |
+
+The R3-end donor holds every stretched edge. It is already open when d1 crosses 7.0 Å in 92–100% of openings, a median 123–221 ps earlier (788 ps over BMMpH's five), and still open when d1 falls below 5.5 Å in 93–100% of closings, closing a median 133–357 ps later. The R2-end donor is open at the crossing in 31–71% of openings and at some point of the stretch in 63–81% (two of BMMpH's five). In the rest the edge stretches and relaxes on the R3-end donor alone, and those stretches are short: among openings with at least 100 ps on each side (1–35 per cube), the R2-end donor opens during 89–100% of them. When it opens, it does so close to the crossing in 2₆ (median +2 ps) and BMHpH (−35 ps), and earlier in 1₆ (−122 ps) and the BHH cubes (−77 and −192 ps).
+
+The order of the two donors is sharpest with equatorial methyls and weakest without them. In 1₆, 2₆ and BMHpH the R3-end donor opens first, or alone, in 84–89% of openings (all five in BMMpH); in 3₆ in 64% and in BHHpH in 53%, so there either end can start. With 100 ps on each side these are 89% (1₆), 96% (2₆) and 73% (BMHpH), against 46% (3₆) and 48% (BHHpH). Closing is not opening in reverse. Only in 2₆ does the R2-end donor usually close before d1 shortens (38% of closings, against 21% with both donors still open). In the other cubes d1 shortens first with both donors open (39–72%), or the R2-end donor was never open in the stretch (22–50%); BHHpH shortens d1 first in 72% of its closings. Where the R3-end monomer peels off its pole in the BHH cubes, it does so after the hinge: the R3-end acceptor is open at the crossing in 10.0% (3₆) and 4.4% (BHHpH) of openings, and opens during 60% and 37% of the stretches, a median 281 and 628 ps after the crossing. The equatorial cation–π across the edge is closed at the crossing in 92.5–100% of openings in every cube. It opens at some point of 35–56% of the stretches, a median 67–665 ps after the crossing, but briefly in the methylated cubes, where it is open in at most 1.1% of C2 frames.
+
+### Cluster changes, read as contacts
+
+For every change between selected-k clusters (the segment boundaries of section 12, with gaps of up to 5 ps filled), `change_contacts.csv` gives the share of frames in which each contact is open over the 100 ps before and the 100 ps after the boundary. A contact that moves by 20 points or more names the change. The counts are those of section 12. The tables list the changes seen at least three times that move a contact, before → after; every change is in the file.
+
+**BMHpM (2₆), against the published diagram.**
+
+| Change (count) | Contact open, % before → after | What it is |
+|---|---|---|
+| compact cage → 3 intact belt (16) | π M5>M3 3 → 32 | R3-end donor of M1–M5 |
+| 3 intact belt → 2 M1–M5 (8) | d1 M1–M5 38 → 97 | that edge |
+| 3 intact belt → compact cage (9) | π M5>M3 48 → 4 | the donor closes |
+| compact cage → 9 mostly compact (12) | π M3>M4 8 → 29 | R3-end donor of M2–M3 |
+| 9 mostly compact → 8 M2–M3 (6) | π M3>M4 75 → 100, π M2>M0 6 → 32, d1 M2–M3 19 → 89 | both donors and the edge |
+| 9 mostly compact → compact cage (6) | π M3>M4 54 → 2 | the donor closes |
+| compact cage → 5 mostly compact (9) | π M4>M5 11 → 35 | R3-end donor of M0–M4 |
+| 5 mostly compact → 6 M0–M4 (3) | π M4>M5 45 → 98, d1 M0–M4 9 → 88 | donor and edge |
+| compact cage → 4 M5–M0 (7) | π M0>M1 13 → 66 | R3-end donor of M5–M0 |
+| 4 M5–M0 → compact cage (6) | π M0>M1 71 → 19 | the donor closes |
+| compact cage → 1 M3–M1 (9) | π M1>M2 41 → 90, d1 M3–M1 2 → 44 | R3-end donor of M3–M1 and the edge |
+| 1 M3–M1 → compact cage (3) | d1 M3–M1 87 → 25, πeq M1>M3 37 → 0 | the edge and the equatorial cation–π across it |
+| 7 M4–M2 → compact cage (7) | π M2>M0 54 → 1 | R3-end donor of M4–M2 closes |
+
+The three small intact clusters of 2₆ are its B states, each with one R3-end donor open: π M5>M3 in 61% of cluster 3's frames, π M3>M4 in 47% of cluster 9's, π M4>M5 in 40% of cluster 5's. Each is entered from the compact cage as that donor opens. Clusters 3 and 9 return to it as the donor closes; cluster 5's seven returns move no contact by 20 points. When cluster 3 or 9 goes on to a belt-break cluster, it is almost always the edge whose R3-end donor it holds: M1–M5 in 8 of 9 changes from cluster 3, M2–M3 in 6 of 7 from cluster 9. Cluster 5 is mixed (M0–M4 3, M5–M0 2, M4–M2 2, M3–M1 1). M5–M0 and M3–M1 are also entered straight from the compact cage with their R3-end donor opening in the same window. The compact cage → M4–M2 change (11) moves no contact by 20 points; cluster 7 is only 44% C2, and its edge stretches later, inside the cluster. Read this way, the segment flow of 2₆ is Murata's A → B → C2 path, with B split by which donor is open.
+
+**BMHpH.** The selected cut has no intact B cluster. The compact cage changes straight into the four belt-break clusters, and the contact that moves is the edge's R3-end donor:
+
+| Change (count) | Contact open, % before → after | What it is |
+|---|---|---|
+| compact cage → 3 M3–M1 (12) | π M1>M2 5 → 62, π M3>M4 0 → 29 | R3-end and R2-end donors of M3–M1 |
+| compact cage → 4 M1–M5 (18) | π M5>M3 1 → 37 | R3-end donor of M1–M5 (R2-end donor of M5–M0) |
+| compact cage → 5 M0–M4 (15) | π M4>M5 0 → 23 | R3-end donor of M0–M4 (R2-end donor of M4–M2) |
+| 3 M3–M1 → compact cage (6) | π M1>M2 86 → 31 | the donor closes |
+| 4 M1–M5 → compact cage (7) | π M0>M1 26 → 1 | R3-end donor of M5–M0 closes |
+| 5 M0–M4 → compact cage (5) | π M4>M5 30 → 0 | the donor closes |
+
+The fourth edge cluster, M2–M3, is entered from the compact cage twice, with its R3-end donor π M3>M4 4 → 65.
+
+**BMMpH.** The compact cage changes into the mixed belt (13 changes) with both donors of M2–M3 opening together, π M2>M0 0 → 27 and π M3>M4 1 → 27, and into the intact belt (11) with one pole-1 donor, π M1>M2 0 → 35. The returns close them: π M2>M0 24 → 0 (8 changes) and π M1>M2 55 → 1 (5).
+
+**BHHpH.** The changes that stretch an edge open both of its donors, and the R2-end donor moves as much as the R3-end donor. Intact belt → 0 M5–M0 (16) opens π M5>M3 28 → 58 (R2-end) and π M0>M1 31 → 51 (R3-end) with d1 M5–M0 3 → 32. 3 M4–M2 → 1 M0–M4 (16) opens π M4>M5 58 → 81 (R3-end) with d1 M0–M4 20 → 72; cluster 3 often already has that donor open. 3 → 0 M5–M0 (5) stretches d1 M5–M0 1 → 48. The busiest pair, intact belt ↔ cluster 3 (34 and 30 changes), moves no contact by 20 points; the largest moves are π M1>M2 18 → 34 and π M2>M0 22 → 32. Both clusters have every pole contact open in 12–56% of their frames, so this change is a shift in how many donors are open, not one contact.
+
+### What each cluster is, contact by contact
+
+![Open share of every contact per cluster](figures/atomic_cluster_contacts.png)
+
+Each row is a selected-k cluster (all frames, in the Figure 4b order); columns are the six pole cation–π, the six equatorial cation–π and the six d1, coloured by the share of the cluster's frames in which that contact is open or long. The numbers are in `cluster_contacts.csv`, and each cluster's patterns in `cluster_patterns.csv`. For the three unpublished cubes:
+
+- **BMHpH.** Cluster 1, the compact cage, is 96% A. Clusters 2 (M2–M3) and 3 (M3–M1) are the hinge on one edge: d1 long in 92% and 83% of their frames, the R3-end donor open in 98% (π M3>M4) and 97% (π M1>M2), and the R2-end donor in 80% (π M2>M0) and 83% (π M3>M4). The two clusters share M3's pole Py⁺ (π M3>M4), which is the R3-end donor of M2–M3 and the R2-end donor of M3–M1. Clusters 5 and 4 each hold one pole Py⁺ off, π M4>M5 in 88% of cluster 5's frames and π M5>M3 in 78% of cluster 4's. That Py⁺ is the R3-end donor of one edge and the R2-end donor of the next, so the hinge sits on either: in cluster 5, M0–M4 is long in 47% and M4–M2 in 31%, and in cluster 4, M1–M5 in 40% and M5–M0 in 32%. The two opened-cage structures of section 7, {3, 2} and {5, 4}, are thus one monomer's pole Py⁺ off with a hinge on one or the other of its edges. The hinge does not move between those two edges. Of the 72 steps from one single-edge stretch of at least 20 ps to the next in BMHpH, 68 return to the same edge and 4 reach a neighbouring edge. The pairing comes from the cut. At k = 10, BMHpH has one cluster per edge, with a second edge long in at most 2.8% of frames, plus B-like clusters, as 2₆ does. At k = 6, 2₆ also has a two-edge cluster around one pole Py⁺, M0's: M0–M4 is long in 44.6% of its frames and M5–M0 in 28.2%. Cluster 0, the single replica `157923`, has the whole of pole 1 open (π M1>M2 100%, π M2>M0 94%, π M0>M1 84%) and π M3>M4 in 59% of its frames.
+- **BMMpH.** Cluster 0, the compact cage, is 99% A. The mixed belt, cluster 1, has both donors of M2–M3 open (π M3>M4 58%, π M2>M0 49%) but d1 M2–M3 long in only 19%: it is the M2–M3 hinge mostly before the edge stretches (B 66%, C1 9%, C2 18%). The intact belt, cluster 2, is 85% B, with one pole-1 donor open: π M1>M2 (44%), the R3-end donor of M3–M1, or π M0>M1 (38%), that of M5–M0.
+- **BHHpH.** No cluster is mostly A. The intact belt, cluster 2, is A 30%, B 34% and C1 31%, with each pole contact open in 12–23% of its frames: single donors and donor pairs in every orientation. Clusters 0 (M5–M0) and 1 (M0–M4) are hinges that also peel. In cluster 0 both donors are open (π M0>M1 79%, π M5>M3 75%) with the R3-end acceptor π M2>M0 (47%) and the equatorial cation–π across the edge, πeq M0>M5 (16%). In cluster 1 the donors are π M4>M5 (73%) and π M0>M1 (66%), with π M3>M4 (58%), π M1>M2 (46%) and πeq M4>M0 (20%), and the opposite edge M3–M1 is long in 23%. Cluster 3, the hub of section 12, has every pole contact open in 20–56% of its frames and M4–M2 long in 31%.
+
+### Which endpoint site pairs carry the contacts
+
+The hull sites are named by the atoms they contain (`site_roles.csv`):
+
+| Cube | S0 | S1 | S2 | S3 | S4 | S5 | S6 | S7 |
+|---|---|---|---|---|---|---|---|---|
+| BHHpH | Py-eq ring | N-CH3 (Py-eq) | R2 aryl ring | Ph ring | R1 aryl ring | Py-pole ring | N-CH3 (Py-pole) | R3 aryl ring |
+| BHHpM | Py-eq ring | N-CH3 (Py-eq) | R2 aryl ring | Ph ring | R1 CH3 | Py-pole ring | N-CH3 (Py-pole) | R3 aryl ring |
+| BMHpH | Py-eq ring | N-CH3 (Py-eq) | R2 aryl ring | Ph ring | R1 aryl ring | Py-pole ring | N-CH3 (Py-pole) | R3 CH3 |
+| BMHpM | Py-eq ring | N-CH3 (Py-eq) | R2 aryl ring | Ph ring | R1 CH3 | Py-pole ring | N-CH3 (Py-pole) | R3 CH3 |
+| BMMpH | Py-eq ring | N-CH3 (Py-eq) | Ph ring | R1 aryl ring | Py-pole ring | N-CH3 (Py-pole) | R2 CH3 | R3 CH3 |
+| BMMpM | Py-eq ring | N-CH3 (Py-eq) | Ph ring | R1 CH3 | Py-pole ring | N-CH3 (Py-pole) | R2 CH3 | R3 CH3 |
+
+The 960 site pairs already contain the cation–π contacts. Over the 5 ps endpoint frames (`endpoint_contact_r.csv`, Pearson r of each site pair with each motif distance at the same frame), every pole cation–π follows the Py-pole ring – Ph ring pair of the same two monomers at r = 0.986–0.997 (0.92–0.99 in BMMpH, where the contacts rarely open). Every equatorial cation–π follows its Py-eq ring – Ph ring pair at r = 0.96–1.00 in the BHH cubes and 0.92–0.96 in the others. d1 is carried by the R2–R3 site pair only where both are aryl rings: r = 0.95–0.99 in BHHpM and BHHpH. With R3 a methyl carbon the R2–R3 pair gives r = 0.74–0.89 in the BMH cubes. There the best pair is often the R3-end monomer's R2 aryl ring and the Ph its donor releases (d1 M0–M4 against M4 R2 aryl ring – M5 Ph ring: r = −0.89 in 2₆, −0.90 in BMHpH). In the BMM cubes the R2 CH3 – R3 CH3 pair gives r = 0.24–0.78 (1₆) and 0.11–0.48 (BMMpH, where the standard deviation of d1 is only 0.23–0.52 Å per edge).
+
+For each cluster, `marker_contacts.csv` takes the three site pairs with the largest η² at the selected k (`endpoint_pair_cluster_correlation.csv` under `by_k/k_XX/`) and adds the two motif contacts each one follows best. For the three unpublished cubes and the 2₆ check:
+
+| Cube, cluster | Site pair, direction in the cluster | η² | Follows (r) |
+|---|---|---:|---|
+| BMHpH 5 M0–M4 | M4 Py-pole ring – M5 R2 aryl ring, longer | 0.84 | π M4>M5 (+0.96) |
+| | M4 Py-pole ring – M5 N-CH3 (Py-eq), longer | 0.84 | π M4>M5 (+0.87) |
+| | M0 R2 aryl ring – M5 Ph ring, shorter | 0.84 | π M4>M5 (−0.89) |
+| BMHpH 4 M1–M5 | M1 R2 aryl ring – M3 Ph ring, shorter | 0.80 | π M5>M3 (−0.84) |
+| | M1 Ph ring – M3 Ph ring, shorter | 0.78 | π M5>M3 (−0.82) |
+| BMHpH 3 M3–M1 | M2 Ph ring – M3 Ph ring, shorter | 0.82 | π M1>M2 (−0.91) |
+| | M1 N-CH3 (Py-pole) – M2 Ph ring, longer | 0.81 | π M1>M2 (+0.96) |
+| BMHpH 2 M2–M3 | M2 R2 aryl ring – M3 R3 CH3, longer | 0.78 | d1 M2–M3 (+0.74) |
+| | M3 Py-eq ring – M4 Ph ring, shorter | 0.75 | π M3>M4 (−0.75) |
+| BMMpH 1 mixed belt | M0 R2 CH3 – M3 R3 CH3, longer | 0.60 | d1 M2–M3 (+0.49) |
+| | M3 R3 CH3 – M4 Py-eq ring, longer | 0.57 | d2 M2–M3 (+0.63), π M3>M4 (+0.62) |
+| BMMpH 2 intact belt | M1 Ph ring – M5 Ph ring, shorter | 0.43 | π M0>M1 (−0.63) |
+| BHHpH 0 M5–M0 | M1 Ph ring – M4 R2 aryl ring, shorter | 0.73 | d1 M5–M0 (−0.83) |
+| | M1 Ph ring – M2 Py-eq ring, shorter | 0.69 | d1 M5–M0 (−0.75), π M0>M1 (−0.58) |
+| BHHpH 1 M0–M4 | M2 Ph ring – M5 Ph ring, shorter | 0.78 | d1 M0–M4 (−0.55), π M4>M5 (−0.54) |
+| | M2 R1 aryl ring – M5 Ph ring, shorter | 0.74 | π M4>M5 (−0.61) |
+| BHHpH 2 intact belt | M1 Ph ring – M5 R2 aryl ring, longer | 0.32 | π M0>M1 (−0.80) |
+| BMHpM 6 M0–M4 | M0 R2 aryl ring – M4 R3 CH3, longer | 0.92 | d1 M0–M4 (+0.85) |
+| | M4 R2 aryl ring – M5 Ph ring, shorter | 0.86 | d1 M0–M4 (−0.89), π M4>M5 (−0.84) |
+
+A belt-break cluster is marked by its R3-end donor or by the Ph that donor releases. When M4's pole Py⁺ leaves M5's Ph (π M4>M5, the R3-end donor of M0–M4), the Py-pole – M5 pairs lengthen and M5's Ph moves toward M0's R2 aryl ring (BMHpH 5) or toward M2 (BHHpH 1). When M1's leaves M2's Ph (M3–M1), M2's Ph moves onto M3's Ph (BMHpH 3). When M5's leaves M3's Ph (M1–M5), M3's Ph moves toward M1 (BMHpH 4), and when M0's leaves M1's Ph (M5–M0), M1's Ph moves toward M2's Py-eq ring and M4's R2 aryl ring (BHHpH 0). These are the same-pole, equatorial and opposite markers of section 7: in BMHpH cluster 5, the same-pole M4–M5 pairs that lengthen and the equatorial M0–M5 pairs that shorten both follow π M4>M5 (|r| = 0.87–0.96). The pairs that rank highest are often the released Ph and its new neighbours rather than the Py-pole – Ph pair itself; both are among the 960 site pairs, which enter only after clustering (section 1). In BMMpH, where d1 barely moves, the mixed-belt markers are the R3 methyl of M3 moving away from M4 and from M0, following π M3>M4 and d1 M2–M3 at r = 0.49–0.63. The compact clusters (BMHpH 1, BMMpH 0) and BHHpH's hub, cluster 3, have weak markers (η² at most 0.51) with no contact above |r| = 0.7.
+
+### The three unpublished cubes
+
+- **BMHpH** follows 2₆ at the atom level. Its C2 is the hinge (99.8%): both edge donors open, the equatorial cation–π across the edge kept. Its B is the R3-end donor, with the edge already long in 27.0% of B frames, and B ↔ C2 (4.4 per ns each way) outruns C1 → C2 (1.3). The R3-end donor opens first, or alone, in 84% of single-edge openings and is still open when the edge closes in all 38 closings. It differs from 2₆ in timing, not in structure: every contact state has the share it has in 2₆, but the first pole contact to open from an empty closed cage opens 1.6 times less often and stays open alone twice as long (next subsection). The monomer off its pole in 19.8% of its C1 is one run, and the pairing of hinges in its selected cut comes from the cut.
+- **BMMpH** has the hinge of 1₆ (C2 and C1 both 100% the same donor pair), but rarely: C2 is 1.2% of apo frames (10.4% in 1₆), seen in 3 of 50 runs against 19, and only five single-edge openings in 50 runs last 20 ps. From the empty closed cage its first pole contact opens 2.6 times less often than 1₆'s. Its mixed-belt cluster is the M2–M3 hinge mostly before the edge stretches, and its intact-belt cluster is a single pole-1 donor.
+- **BHHpH** has two structures on a broken edge, like 3₆: the hinge (85.6% of C2) and the R3-end monomer off its pole, often with the equatorial cation–π across the edge open. Its large "other" share (35.8%) is mostly that peeled edge with both donors open; the R3-end acceptor is open in 68.3% of those frames. Peeling is rarer than in 3₆ (8.1% of C2 against 35.0%; present in 20 runs against 34). A first pole contact that opens from an empty closed cage closes again alone in 33% of openings, against 62% in 3₆. Without methyls the two donors open in either order (R3-end first, or alone, in 53%), and d1 shortens with both donors still open in 72% of closings.
+
+### What a pole H changes, and which analysis shows it
+
+The three unpublished cubes differ from their published partners only in R1, the pole substituent: BMMpH from 1₆, BMHpH from 2₆, BHHpH from 3₆. `scripts/pole_h_contrasts.py` compares each pair in contact states that split Murata's classes by where the open pole contacts sit (`pole_contact_states` in `src/ChangepointAnalysis/atomic_contacts.py`). Any two contacts of one pole share a monomer, so two open on one pole means a monomer has let go of both of its pole neighbours.
+
+| State | Open pole contacts | Long d1 | Murata class |
+|---|---|---|---|
+| closed | none | none | A |
+| one open | one | none | B |
+| half hinge | one | one | B |
+| one per pole | one on each pole | none | C1 |
+| hinge | one on each pole | one | C2 |
+| lifted | two or more on one pole | none | C1 or "other" |
+| peel | two or more on one pole, none on the other | one | C2 or "other" |
+| hinge + peel | two or more on one pole, one on the other | one | "other" |
+| both poles lifted | two or more on each pole | one | "other" |
+| two long | any | two or more | "other" |
+
+Each difference is tested two ways. The first pools frames over runs, with a 95% interval from 2,000 resamplings of runs. The second compares the per-run values (50 per cube, fewer for a rate whose denominator is empty in some runs) with a two-sided Mann–Whitney test. A first opening is a pole contact that turns open after a frame in which every pole contact is closed and no d1 is long, using the hysteresis paths of the event analysis above. It lasts while it is the only open contact. An edge break is a frame where a d1 turns long after a frame with none long, and a repair is the reverse. Openings, breaks and repairs are counted from apo frames, like the state shares. In the BMH and BHH pairs the pole-H cube holds the iodide far longer (section 10): the median BMHpH and BHHpH run has it inside in 47% and 53% of its frames, against 0.3% and 0.8% in 2₆ and 3₆ (p = 0.001 and 5 × 10⁻⁴); BMMpH and 1₆ do not differ (p = 0.87). A closed cage with the iodide inside rarely opens: 0.09 and 0.30 first openings per ns in BMHpH and 2₆, against 2.4 and 3.7 when empty. BMHpH spends 67,123 frames closed around the iodide and 2₆ 32,835, so over all frames BMHpH opens 2.4 times less often than 2₆, and over empty frames 1.6 times. A lifted Py⁺ goes as far in every cube. Its centroid leaves a stack 3.7–4.2 Å above the Ph centroid (class A medians per contact, `class_profile.csv`). While it is the only open contact it sits a median 6.3–6.5 Å away and reaches 7.1–7.6 Å, with no pole-H difference (per-run p ≥ 0.06). The pole-H differences are in how long a lifted Py⁺ stays off and which contact opens next, not in how far it moves.
+
+| State (% of apo frames) or event from an empty cage | 1₆ | BMMpH | 2₆ | BMHpH | 3₆ | BHHpH |
+|---|---:|---:|---:|---:|---:|---:|
+| closed | 78.3 | **91.2** | 44.7 | 43.7 | 7.5 | 5.8 |
+| one open | 8.6 | 7.1 | 9.2 | 8.5 | 10.3 | 8.4 |
+| half hinge | 0.25 | 0.07† | 4.7 | **3.1** | 4.3 | **2.4** |
+| one per pole | 2.3 | **0.4** | 1.7 | 2.5 | 5.0 | 8.7† |
+| hinge | 10.4 | **1.2** | 39.1 | 39.9 | 26.3 | 34.5 |
+| lifted | 0.0 | 0 | 0.2 | 0.8\* | 2.1 | 6.1 |
+| peel | 0 | 0 | 0.0 | 0.2\* | 14.3 | **3.2** |
+| hinge + peel | 0.0 | 0.0 | 0.0 | 0.3\* | 19.3 | 17.9 |
+| both poles lifted | 0 | 0 | 0 | 0.0 | 2.2 | 7.5† |
+| two long | 0.2 | 0.05 | 0.4 | 1.0\* | 8.6 | 5.6 |
+| first openings per ns of empty closed cage | 0.74 | **0.29** | 3.73 | **2.40** | 24.9 | 18.1 |
+| median time open alone (ps) | 20 | 29 | 11 | **23** | 10 | 12 |
+| median farthest Py⁺–Ph distance while open alone (Å) | 7.46 | 7.60 | 7.15 | 7.31 | 7.09 | 7.30 |
+| first openings that close alone (%) | 74.8 | 83.1 | 68.8 | 63.1 | 61.7 | **32.7** |
+| first openings joined next by the edge partner donor (%) | 22.9 | 15.3 | 23.5 | 29.8 | 23.4 | **39.3** |
+| edge breaks per ns of intact belt | 0.46 | **0.19** | 1.44 | 1.34 | 4.72 | 3.47 |
+| edge repairs per ns of broken belt | 3.1 | 12.6 | 1.28 | 1.10 | 1.11 | 1.00 |
+
+Bold: the pole-H cube differs from its partner by both tests (interval excludes zero and p < 0.05). †: the pooled interval excludes zero but the per-run test does not (p = 0.39, 0.33 and 0.73), so the excess comes from a minority of runs. \*: mostly one run (`157923`, section 8; 67–100% of those frames). Dropping the runs that keep a whole pole open (below) keeps every bold entry except BMHpH's half hinge, whose pooled interval then reaches zero (−3.0 to +0.1).
+
+None of the three cubes has a contact state that its partner lacks. Each changes how often and how fast the same states are reached, and each in a different way:
+
+- **BMMpH locks its belt.** From the empty closed cage the first pole contact opens 2.6 times less often than in 1₆, and a belt edge starts to break 2.5 times less often. Its few breaks are brief. Among the runs with a broken edge, the median repair rate is 155 per ns of broken belt against 5 in 1₆ (14 and 20 runs, p = 7 × 10⁻⁵). The pooled rate does not differ, because one run, `638933`, holds 87% of BMMpH's broken-belt frames. Two donors open together in 0.4% of frames (2.3% in 1₆) and the hinge in 1.2% (10.4%). Murata's shares already show this (A 91.2% against 78.3%).
+- **BMHpH runs slower at the same populations.** Every state has the share it has in 2₆, so neither Murata's classes nor a count of states tells the two apart. From the empty closed cage the first pole contact opens 1.6 times less often (2.40 against 3.73 per ns) and stays open alone twice as long (median 23 against 11 ps; per-run medians 27 and 14 ps, p = 0.002). The exchange between closed and one open is slower in both directions at unchanged populations. The belt edges break and repair at 2₆'s rates (1.34 against 1.44 and 1.10 against 1.28 per ns), so the slowing sits in the pole contacts, not the belt. An edge is also long with only one donor open less often (half hinge 3.1% against 4.7%).
+- **BHHpH keeps an opened donor open and rarely peels.** Its class shares are close to 3₆'s, but the content of C2 differs. The peel, in which the R3-end monomer has let go of both its pole neighbours while the other pole stays closed, is 3.2% of apo frames against 14.3%, in 20 runs against 34 (p = 2 × 10⁻⁴). So 35% of 3₆'s C2 is peel and 8% of BHHpH's. From an empty cage a first opening closes again alone in 33% of openings against 62% (per-run medians 0% and 50%, p = 2 × 10⁻⁵), and the edge's partner donor opens next in 39% against 23% (p = 0.02). The other next contacts are also more frequent: the partner donor of the other edge the first Py⁺ serves (15% against 10%), the far contact on the other pole (7.5% against 2.6%) and a second contact on its own pole (4.7% against 1.7%). The rate of first openings per ns of closed empty cage does not differ significantly (18.1 against 24.9, p = 0.06), and neither do the edge break and repair rates. Where BHHpH has more open contacts than 3₆, they sit on both poles (both poles lifted 7.5% against 2.2%) or the belt stays intact (one per pole 8.7% against 5.0%); both excesses come from part of the runs.
+
+**What the clustering found, and what it did not.** The changepoint and Ward steps never see Murata's distances (section 1). Where their states differ between two partners cut at the same k, they found the difference on their own.
+
+- **BHHpH and 3₆ are the one pair cut at the same k (4 and 4).** Their fourth state differs. In 3₆ it is a third belt-break orientation, in 10 runs: M4–M2 is long in 54% of its frames, and 24% are peel. In BHHpH it is the partly open hub of section 12, visited in 38 runs. The belt is intact in 56% of its frames, with one or more pole contacts open in 50%. It holds 57% of the cube's lifted frames, from 19 runs, none contributing more than 18%. BHHpH's intact belt is also looser than 3₆'s: closed in 30% of its frames against 47%, and one per pole in 30% against 12%. A cage whose opened donors do not close again would spend time in such partly open states, which fits the run-by-run result on first openings. The clustering does not separate the peel from the hinge: in both cubes they share the belt-break clusters, with peel in 14–24% of 3₆'s and 3–4% of BHHpH's.
+- **BMMpH against 1₆ (k = 3 and 4).** At either k, 1₆ has a belt-break cluster (d1 long in 34–46% of its frames) and BMMpH has none; at k = 4 BMMpH splits its intact belt instead. This agrees with the contacts and with Murata's shares and adds nothing beyond them.
+- **BMHpH against 2₆ (k = 6 and 10).** At k = 10 the two cuts look alike (one cluster per edge, B-like clusters, a compact cage), and at k = 6 both pair edges around one pole Py⁺. The differences between their selected cuts come from the cut, not the cube. The hinge does not hop between neighbouring edges in any cube. Of the steps from one single-edge stretch of at least 20 ps to the next, at most 9 per cube reach a neighbouring edge, none in the BMM cubes; in BMHpH, 68 of 72 return to the same edge. BMHpH's slower timing leaves no trace in a clustering of states.
+- **Runs that loosen.** A whole pole open (all three of its contacts) in at least 10% of a run happens in three runs, all pole-H: BMHpH `157923` (43% of its frames) and BHHpH `563849` (61%) and `874281` (25%). No pole-methyl run does; in 3₆ the most is 3.5% of a run. Three of 150 against none of 150 is suggestive, not significant (one-sided Fisher p = 0.12). Without seeing Rg or the contacts, the clustering isolates two of them: `157923` from k = 2 and `874281` from k = 6 (section 8). It never isolates `563849`, whose belt stays intact while a monomer is off its pole in 72% of its frames; those frames fall in the intact-belt cluster.
+
+The pole substituent therefore gives each unpublished cube its own behaviour, as changed rates and lifetimes of states the partners share rather than as new metastructures. The largest difference lies outside the contact states: BMHpH and BHHpH hold the iodide for about half of a typical run, and their partners almost never. On its own, the clustering points to one of the cage behaviours, BHHpH's partly open hub at the same k as 3₆, and to two of the three loosened pole-H runs. BMHpH's slower timing and BHHpH's rarer peel are seen only by reading the contacts frame by frame. BMMpH's locked belt is already in Murata's shares, and the occupancy is read directly from the guest count.
+
+`scripts/pole_h_contrasts.py` writes `output/pole_h_contrasts/`:
+
+- `per_run.csv`: frames per state, first openings, edge breaks and repairs, and the window after each stretch closes, per run;
+- `contact_states.csv`: share of apo and all frames per state;
+- `contrasts.csv`: every statistic, pooled with its interval and per run with its p, with and without the whole-pole runs;
+- `first_donor_fates.csv`: one row per first opening, with its dwell and how far its Py⁺ moves;
+- `edge_steps.csv`: one row per pair of consecutive single-edge stretches;
+- `cluster_states.csv`: states per cluster at the selected k and at the partner's k;
+- `whole_pole_runs.csv`: runs with a whole pole open, joined with the isolation record of section 8.
+
+`scripts/atomic_contacts.py` writes `output/atomic_contacts/`: `patterns.csv` and `class_profile.csv` (Murata classes and the one-long-d1 group, apo and all frames), `cluster_contacts.csv` and `cluster_patterns.csv` (selected-k clusters), `edge_events.csv`, `edge_event_order.csv` and `edge_event_paths.csv` (d1 switches at 20 and 100 ps), `change_contacts.csv` (cluster changes), `site_roles.csv`, `endpoint_contact_r.csv` (960 site pairs × 24 motif distances) and `marker_contacts.csv`. `scripts/plot_atomic_contacts.py` draws `docs/figures/atomic_metastructures.png`, `atomic_edge_order.png` and `atomic_cluster_contacts.png`.
+
 ## Reproducibility
 
 From a folder of trajectories, one script per cube writes GSA features, GSA and endpoint changepoints (own-elbow folders, Ward k = 2…15), and motif RMSD, then runs the catalog on every cube already clustered under `--output-root`. The catalog does not re-detect changepoints or refit Ward. After all six cubes have been processed that way, a catalog-only call is enough:
@@ -1510,6 +1754,7 @@ The same catalog is the MDChat skill `run_metastable_pipeline`. Stage scripts be
 | 10 | `scripts/guest_event_cotiming.py`, `scripts/compare_guest_cage_geometry.py`, `scripts/guest_entry_geometry_response.py` | `output/guest_event_cotiming/`, `output/guest_cage_geometry/` |
 | 11 | `scripts/list_annotation_replicas.py` | `output/annotation_replicas/` (`replicas.csv`, `segments.csv`, `priority.csv`, `cuts.csv`) |
 | 12 | `scripts/transition_frequencies.py`, `scripts/plot_transition_frequencies.py`, `scripts/recommend_transition_inspection.py` | `output/transition_frequencies/`, `docs/figures/transition_*.png`, `docs/figures/iodine_flows/`, `output/transition_inspection/` |
+| 13 | `scripts/atomic_contacts.py`, `scripts/plot_atomic_contacts.py`, `scripts/pole_h_contrasts.py` | `output/atomic_contacts/`, `docs/figures/atomic_*.png`, `output/pole_h_contrasts/` |
 
 The k scan and selection come first (or as the first stages of `scripts/run_metastable_pipeline.py`):
 
@@ -1558,11 +1803,14 @@ python scripts/list_annotation_replicas.py
 python scripts/transition_frequencies.py
 python scripts/plot_transition_frequencies.py
 python scripts/recommend_transition_inspection.py
-python -m pytest tests/test_metastable_catalog.py tests/test_physical_k.py tests/test_cluster_attribution.py tests/test_cluster_replicas.py tests/test_cluster_validation.py tests/test_guest_events.py -q --disable-warnings
+python scripts/atomic_contacts.py
+python scripts/plot_atomic_contacts.py
+python scripts/pole_h_contrasts.py
+python -m pytest tests/test_metastable_catalog.py tests/test_physical_k.py tests/test_cluster_attribution.py tests/test_cluster_replicas.py tests/test_cluster_validation.py tests/test_guest_events.py tests/test_atomic_contacts.py -q --disable-warnings
 ```
 
 `rank_metastable_structures.py` writes `clusters_ranked.csv`, `families_ranked.csv`, `all_cluster_symmetry.csv`, and `by_cube/{CUBE}.csv`. `--copy-r` (default 0.95) is the correlation in section 4. `categorize_cluster_mixtures.py` is the mapping in section 5. `--min-share` (default 5) is the reporting floor for `segment_belt.csv`. In that file, `pct_2_poles = 80` means 80% of the frames in that belt mode belong to segments whose majority pole count is two. It is not the fraction of individual frames with two open contacts. `belt_inside_cluster.csv` is the frame-level count, with `median_dwell_ps` and the fraction of frames that sit in runs of at least 20 ps. `cluster_mixture.csv` has one row per cluster. The column `n_categories_ge_5pct` counts belt categories at `--min-share`.
 
 `summarize_metastable_structures.py` writes the section 7 numbers: `structures_summary.csv` has one row per structure (share, orientations, segments, replicas as the union over the structure's clusters, the Murata label mix, the segment-majority shares and the pole count inside broken and intact segments), and `structure_markers.csv` maps each cube's top site pairs onto structures with the relation of the two monomers. `plot_conformational_landscape.py` reads the same `min_share_0/segment_belt.csv` and pools those broken-belt pole counts by frame into one row per cube, `output/conformational_landscape_figure/broken_belt_poles.csv`, drawn as panel (c) of `docs/figures/figure3_conformational_landscape.png`. The section 7 tables are the per-structure rows; the 48.5% and 29.6% bars are that pool. `correlate_site_pairs_to_d1.py` is the continuous-d1 comparison in section 5: three site pairs per cluster, Pearson r of segment means against the six equatorial d1 edges.
 
-Helpers live in `src/ChangepointAnalysis/metastable_catalog.py`. The tests cover the orientation merge, the post-hoc names, the belt and pole labels, the dwell split, and the monomer-pair relations used for markers. They do not read `output/`. `tests/test_physical_k.py` covers the replica share used by the gate, and `tests/test_cluster_replicas.py` the isolation sweep of section 8. Section 9's distance, two-population test, hold-out coverage and merge checks are in `src/ChangepointAnalysis/cluster_validation.py` and `tests/test_cluster_validation.py`.
+Helpers live in `src/ChangepointAnalysis/metastable_catalog.py`. The tests cover the orientation merge, the post-hoc names, the belt and pole labels, the dwell split, and the monomer-pair relations used for markers. They do not read `output/`. `tests/test_physical_k.py` covers the replica share used by the gate, and `tests/test_cluster_replicas.py` the isolation sweep of section 8. Section 9's distance, two-population test, hold-out coverage and merge checks are in `src/ChangepointAnalysis/cluster_validation.py` and `tests/test_cluster_validation.py`. Section 13's contact pairs, the six relabellings, the edge-relative names, the hysteresis switches, the chemical names of the hull sites, and the contact states, first openings and single-edge stretches of the pole-H comparison are in `src/ChangepointAnalysis/atomic_contacts.py`. `tests/test_atomic_contacts.py` checks that every relabelling moves every contact, that the canonical pattern does not depend on the input labelling, that the roles of a second edge come out right, the hysteresis, that each contact state comes from its own frame, that the contact that follows a first opening is named from that opening, and that a second long edge ends a stretch. `scripts/atomic_contacts.py` needs the cube topologies under `traj/` only for `site_roles.csv`, the chemical names and the markers; `--skip-endpoint` leaves that part out.
