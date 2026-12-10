@@ -237,8 +237,10 @@ def analyse_trajectory_entries(
     r1_flat = sorted({i for ids in r1_ids.values() for i in ids})
     id_to_mon = {aid: m for m, ids in r1_ids.items() for aid in ids}
     # Heavy atoms only (Amber tip/H names are not always ``H*``).
+    # Filter by mass in Python: MDA selection strings do not accept ``mass >``.
     gsa_res = str(mon_ag[0].resnames[0])
-    cage = u.select_atoms(f"resname {gsa_res} and mass > 2.0")
+    cage = u.select_atoms(f"resname {gsa_res}")
+    cage = cage[cage.masses > 2.0]
     if len(cage) == 0:
         cage = u.select_atoms(f"resname {gsa_res} and not name H*")
     atom_to_monomer: dict[int, int] = {}
