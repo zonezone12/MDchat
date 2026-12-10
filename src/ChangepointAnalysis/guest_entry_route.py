@@ -4,14 +4,19 @@ Uses ``output/guest_event_cotiming/guest_dwells.csv`` (or an equivalent table)
 so only trajectories with a debounced entry are opened, and only a short
 frame window around each entry is analysed.
 
-Route label
------------
+Route labels
+------------
 At the crossing frame (and over the approach window), the entering iodide is
-assigned to the monomer face whose outward COM vector best aligns with the
-iodide–assembly-centre vector. That face is the geometric entry route
-(``M0``…``M5``). Distances to every R1 endpoint site are recorded in the same
-window so pole-H vs pole-M contact can be compared without a full-trajectory
-pass.
+assigned to:
+
+* the monomer face whose outward COM vector best aligns with the
+  iodide–assembly-centre vector (``M0``…``M5``);
+* the closest cage heavy atom, labelled ``M{k}:{name}(id=N)``.
+
+Both use the same approach-majority rule (outside the cavity, lag < 0), with
+the crossing-frame value as fallback. Distances to every R1 endpoint site are
+recorded in the same window so pole-H vs pole-M contact can be compared
+without a full-trajectory pass.
 """
 
 from __future__ import annotations
@@ -170,6 +175,19 @@ def assign_face(scores: np.ndarray) -> int:
     return int(np.argmax(scores))
 
 
+def atom_route_label(monomer: int, name: str, atom_id: int) -> str:
+    """Stable closest-atom label, e.g. ``M2:C62(id=72)``."""
+    return f"M{int(monomer)}:{name}(id={int(atom_id)})"
+
+
+def majority_label(labels: Sequence[str]) -> Optional[str]:
+    """Most frequent label; ties keep the first-seen winner."""
+    if not labels:
+        return None
+    vals, counts = np.unique(np.asarray(labels, dtype=object), return_counts=True)
+    return str(vals[int(np.argmax(counts))])
+
+
 def _entering_iodide_index(
     guest_pos: np.ndarray,
     center: np.ndarray,
@@ -218,7 +236,15 @@ def analyse_trajectory_entries(
 
     r1_flat = sorted({i for ids in r1_ids.values() for i in ids})
     id_to_mon = {aid: m for m, ids in r1_ids.items() for aid in ids}
-    cage = u.select_atoms(f"resname {mon_ag[0].resnames[0]} and not name H*")
+    # Heavy atoms only (Amber tip/H names are not always ``H*``).
+    gsa_res = str(mon_ag[0].resnames[0])
+    cage = u.select_atoms(f"resname {gsa_res} and mass > 2.0")
+    if len(cage) == 0:
+        cage = u.select_atoms(f"resname {gsa_res} and not name H*")
+    atom_to_monomer: dict[int, int] = {}
+    for mi, ag in enumerate(mon_ag):
+        for aid in ag.ids:
+            atom_to_monomer[int(aid)] = mi
     r1_ag = (
         u.select_atoms(f"id {' '.join(str(i) for i in r1_flat)}")
         if r1_flat
@@ -249,6 +275,10 @@ def analyse_trajectory_entries(
         d_cage = np.linalg.norm(cage.positions - g[None, :], axis=1)
         nearest_i = int(np.argmin(d_cage))
         nearest_atom = cage[nearest_i]
+        nearest_id = int(nearest_atom.id)
+        nearest_mon = int(atom_to_monomer.get(nearest_id, -1))
+        nearest_name = str(nearest_atom.name)
+        nearest_label = atom_route_label(nearest_mon, nearest_name, nearest_id)
         if len(r1_ag):
             r1_pos = np.asarray(r1_ag.positions[r1_order], dtype=float)
             d_r1 = np.linalg.norm(r1_pos - g[None, :], axis=1)
@@ -267,8 +297,10 @@ def analyse_trajectory_entries(
             "guest_pos": g.copy(),
             "center": center.copy(),
             "mon_coms": mon_coms.copy(),
-            "nearest_atom_id": int(nearest_atom.id),
-            "nearest_atom_name": str(nearest_atom.name),
+            "nearest_atom_id": nearest_id,
+            "nearest_atom_name": nearest_name,
+            "nearest_atom_monomer": nearest_mon,
+            "nearest_atom_label": nearest_label,
             "nearest_resname": str(nearest_atom.resname),
             "guest_cage_min": float(d_cage[nearest_i]),
             "r1_min": r1_min,
@@ -279,6 +311,7 @@ def analyse_trajectory_entries(
 
     for w in windows:
         approach_faces: list[int] = []
+        approach_atoms: list[str] = []
         approach_r1: list[float] = []
         crossing = cache.get(int(w.entry_frame))
         if crossing is None and int(w.entry_frame) >= n_frames:
@@ -313,6 +346,8 @@ def analyse_trajectory_entries(
                 "guest_cage_min": snap["guest_cage_min"],
                 "nearest_atom_id": snap["nearest_atom_id"],
                 "nearest_atom_name": snap["nearest_atom_name"],
+                "nearest_atom_monomer": snap["nearest_atom_monomer"],
+                "nearest_atom_label": snap["nearest_atom_label"],
                 "r1_min_distance": snap["r1_min"],
                 "nearest_r1_id": snap["nearest_r1_id"],
                 "nearest_r1_monomer": snap["nearest_r1_monomer"],
@@ -322,10 +357,11 @@ def analyse_trajectory_entries(
             frame_rows.append(row)
             if lag < 0 and snap["radial"] > cavity_radius:
                 approach_faces.append(int(snap["face"]))
+                approach_atoms.append(str(snap["nearest_atom_label"]))
                 if np.isfinite(snap["r1_min"]):
                     approach_r1.append(float(snap["r1_min"]))
 
-        # Majority face on the outside approach; fall back to crossing face.
+        # Majority face / atom on the outside approach; fall back to crossing.
         if approach_faces:
             vals, counts = np.unique(approach_faces, return_counts=True)
             route_face = int(vals[int(np.argmax(counts))])
@@ -333,6 +369,8 @@ def analyse_trajectory_entries(
         else:
             route_face = int(crossing["face"])
             route_source = "crossing_face"
+        route_atom = majority_label(approach_atoms) or str(crossing["nearest_atom_label"])
+        route_atom_source = "approach_majority" if approach_atoms else "crossing_atom"
 
         summary_rows.append(
             {
@@ -347,6 +385,8 @@ def analyse_trajectory_entries(
                 "route_face": route_face,
                 "route_face_label": f"M{route_face}",
                 "route_source": route_source,
+                "route_atom_label": route_atom,
+                "route_atom_source": route_atom_source,
                 "crossing_face": int(crossing["face"]),
                 "crossing_radial": float(crossing["radial"]),
                 "crossing_guest_cage_min": float(crossing["guest_cage_min"]),
@@ -354,6 +394,8 @@ def analyse_trajectory_entries(
                 "crossing_nearest_r1_monomer": int(crossing["nearest_r1_monomer"]),
                 "crossing_nearest_atom_id": int(crossing["nearest_atom_id"]),
                 "crossing_nearest_atom_name": str(crossing["nearest_atom_name"]),
+                "crossing_nearest_atom_monomer": int(crossing["nearest_atom_monomer"]),
+                "crossing_nearest_atom_label": str(crossing["nearest_atom_label"]),
                 "approach_r1_min": float(np.min(approach_r1)) if approach_r1 else float("nan"),
                 "approach_r1_median": float(np.median(approach_r1)) if approach_r1 else float("nan"),
                 "n_approach_frames": int(len(approach_faces)),
@@ -370,6 +412,8 @@ def summarise_routes(summary: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for cube, part in summary.groupby("cube"):
         face_counts = part["route_face_label"].value_counts()
+        atom_col = "route_atom_label" if "route_atom_label" in part.columns else None
+        atom_counts = part[atom_col].value_counts() if atom_col else pd.Series(dtype=int)
         rows.append(
             {
                 "cube": cube,
@@ -380,6 +424,11 @@ def summarise_routes(summary: pd.DataFrame) -> pd.DataFrame:
                 "median_approach_r1_min": float(part["approach_r1_min"].median()),
                 "top_route_face": str(face_counts.index[0]) if len(face_counts) else "",
                 "top_route_share": float(face_counts.iloc[0] / len(part)) if len(face_counts) else float("nan"),
+                "top_route_atom": str(atom_counts.index[0]) if len(atom_counts) else "",
+                "top_route_atom_share": (
+                    float(atom_counts.iloc[0] / len(part)) if len(atom_counts) else float("nan")
+                ),
+                "n_unique_route_atoms": int(atom_counts.size),
                 **{f"n_{lab}": int(face_counts.get(lab, 0)) for lab in (f"M{i}" for i in range(6))},
             }
         )

@@ -5,24 +5,17 @@ opened, and only a ±window around each entry is analysed.
 
 Examples
 --------
-Plan which trajs are needed (no coordinate read)::
+Topology name sets the cube (``BHHpH_ca.prmtop`` → BHHpH); ``--cube`` is optional::
 
-    python scripts/map_iodide_entry_routes.py --cube BHHpH --list-only
-
-Map one cube from local / HPC trajectories::
-
-    python scripts/map_iodide_entry_routes.py ^
-        --cube BHHpH ^
-        --topology traj/BHHpH_ca.prmtop ^
-        --trajectories "traj/BHHpH_*_mdcrd_v.trj"
-
-    python scripts/map_iodide_entry_routes.py ^
-        --cube BHHpH ^
-        --topology traj/BHHpH_ca.prmtop ^
+    python scripts/map_iodide_entry_routes.py `
+        --topology traj/BHHpH_ca.prmtop `
         --trajectories "$TRAJ_DIR/*/mdcrd_v"
 
-All six cubes when topologies live in ``--traj-dir`` and each cube’s traj glob
-is ``{traj_dir}/{CUBE}_*_mdcrd_v.trj`` (or pass ``--traj-glob-template``)::
+Plan which trajs are needed (no coordinate read)::
+
+    python scripts/map_iodide_entry_routes.py --topology traj/BHHpH_ca.prmtop --list-only
+
+All six cubes when topologies live in ``--traj-dir``::
 
     python scripts/map_iodide_entry_routes.py --all-cubes --traj-dir traj
 """
@@ -44,18 +37,29 @@ from src.ChangepointAnalysis.guest_entry_route import (
     map_iodide_entry_routes,
     merge_cube_summaries,
 )
+from src.ChangepointAnalysis.metastable_pipeline import _cube_from_topology
 from src.ChangepointAnalysis.traj_paths import format_no_trajectories_error
 
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--cube", choices=list(KNOWN_CUBES), help="One GSA cube")
+    p.add_argument(
+        "--cube",
+        choices=list(KNOWN_CUBES),
+        default=None,
+        help="GSA cube; inferred from --topology (e.g. BHHpH_ca.prmtop) if omitted",
+    )
     p.add_argument(
         "--all-cubes",
         action="store_true",
         help="Run every cube under --traj-dir with the traj glob template",
     )
-    p.add_argument("--topology", type=Path, default=None, help="Shared topology for --cube")
+    p.add_argument(
+        "--topology",
+        type=Path,
+        default=None,
+        help="Shared topology; cube is taken from the filename when --cube is omitted",
+    )
     p.add_argument(
         "--trajectories",
         nargs="+",
@@ -103,6 +107,24 @@ def parse_args() -> argparse.Namespace:
     return p.parse_args()
 
 
+def _resolve_cube(args: argparse.Namespace) -> str:
+    if args.cube:
+        cube = args.cube
+    elif args.topology is not None:
+        cube = _cube_from_topology(args.topology)
+    else:
+        raise SystemExit("Provide --topology (cube inferred) or --cube, or use --all-cubes")
+    if cube not in KNOWN_CUBES:
+        raise SystemExit(f"Unknown cube {cube!r} from topology/flag; expected one of {KNOWN_CUBES}")
+    if args.cube and args.topology is not None:
+        inferred = _cube_from_topology(args.topology)
+        if inferred in KNOWN_CUBES and inferred != args.cube:
+            raise SystemExit(
+                f"--cube {args.cube} does not match topology {args.topology.name} ({inferred})"
+            )
+    return cube
+
+
 def _jobs(args: argparse.Namespace) -> list[tuple[str, Path, list[str]]]:
     if args.all_cubes:
         jobs = []
@@ -111,14 +133,13 @@ def _jobs(args: argparse.Namespace) -> list[tuple[str, Path, list[str]]]:
             glob_pat = args.traj_glob_template.format(traj_dir=args.traj_dir, cube=cube)
             jobs.append((cube, topo, [glob_pat]))
         return jobs
-    if not args.cube:
-        raise SystemExit("Provide --cube or --all-cubes")
-    topo = args.topology or (args.traj_dir / f"{args.cube}_ca.prmtop")
+    cube = _resolve_cube(args)
+    topo = args.topology or (args.traj_dir / f"{cube}_ca.prmtop")
     if args.trajectories:
         trajs = list(args.trajectories)
     else:
-        trajs = [args.traj_glob_template.format(traj_dir=args.traj_dir, cube=args.cube)]
-    return [(args.cube, Path(topo), trajs)]
+        trajs = [args.traj_glob_template.format(traj_dir=args.traj_dir, cube=cube)]
+    return [(cube, Path(topo), trajs)]
 
 
 def main() -> int:

@@ -7,9 +7,11 @@ import pandas as pd
 
 from src.ChangepointAnalysis.guest_entry_route import (
     assign_face,
+    atom_route_label,
     face_alignment_scores,
     index_trajectories,
     load_entry_events,
+    majority_label,
     plan_entry_windows,
     r1_atom_ids_by_monomer,
     summarise_routes,
@@ -44,6 +46,12 @@ def test_face_assignment_picks_aligned_monomer():
     assert assign_face(face_alignment_scores(guest2, center, coms)) == 5
 
 
+def test_atom_route_label_and_majority():
+    assert atom_route_label(2, "C62", 72) == "M2:C62(id=72)"
+    assert majority_label(["M0:C1(id=1)", "M2:C62(id=72)", "M2:C62(id=72)"]) == "M2:C62(id=72)"
+    assert majority_label([]) is None
+
+
 def test_load_entry_events_filters_min_dwell(tmp_path: Path):
     rows = [
         dict(state=True, start=100, length=50, event="entry", censored=False, cube="BHHpH", traj_id="a", min_dwell=20),
@@ -76,6 +84,7 @@ def test_r1_atom_ids_and_summary():
                 "cube": "BHHpH",
                 "traj_id": "a",
                 "route_face_label": "M0",
+                "route_atom_label": "M0:C10(id=10)",
                 "crossing_radial": 7.5,
                 "crossing_r1_min": 4.0,
                 "approach_r1_min": 5.0,
@@ -84,6 +93,7 @@ def test_r1_atom_ids_and_summary():
                 "cube": "BHHpH",
                 "traj_id": "b",
                 "route_face_label": "M0",
+                "route_atom_label": "M0:C10(id=10)",
                 "crossing_radial": 7.6,
                 "crossing_r1_min": 4.2,
                 "approach_r1_min": 5.5,
@@ -92,6 +102,7 @@ def test_r1_atom_ids_and_summary():
                 "cube": "BHHpH",
                 "traj_id": "c",
                 "route_face_label": "M2",
+                "route_atom_label": "M2:C62(id=72)",
                 "crossing_radial": 7.7,
                 "crossing_r1_min": 6.0,
                 "approach_r1_min": 6.1,
@@ -101,4 +112,5 @@ def test_r1_atom_ids_and_summary():
     tallies = summarise_routes(summary)
     assert len(tallies) == 1
     assert tallies.iloc[0]["top_route_face"] == "M0"
+    assert tallies.iloc[0]["top_route_atom"] == "M0:C10(id=10)"
     assert tallies.iloc[0]["n_M0"] == 2 and tallies.iloc[0]["n_M2"] == 1
